@@ -16,6 +16,26 @@ The working tree is the **fork's** history, not the original's. The GitHub
 mirror is nonetheless a fork of the **original**, so the fork relationship on
 GitHub points where the project really came from.
 
+## `main` fetches from one remote and pushes to another
+
+Deliberate, and the one thing here that will surprise somebody:
+
+| operation | goes to |
+| --------- | ------- |
+| `git status`, `git pull` | `upstream/master` |
+| `git push` | `origin` (the forge) |
+| `gh pr create` | base `martinbaillie`, head `pillarsdotnet:<branch>` |
+
+`branch.main.remote` is `upstream` so every `git status` reports the
+divergence this repository is maintained against - `[ahead N, behind M]`
+against the original, which is exactly the number a rebase needs.
+`branch.main.pushRemote` is `origin` so a bare `git push` still reaches the
+forge rather than failing against a repository nobody here can write to.
+
+The GitHub mirror's default branch is `main`, while the original's is
+`master`; a pull request crosses that difference and `gh repo set-default`
+already points at the original, so `gh pr create` needs no arguments.
+
 ## Why both, and not just one
 
 Each is ahead of the other in a different direction, measured 2026-12-21:
