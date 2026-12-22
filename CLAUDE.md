@@ -16,25 +16,23 @@ The working tree is the **fork's** history, not the original's. The GitHub
 mirror is nonetheless a fork of the **original**, so the fork relationship on
 GitHub points where the project really came from.
 
-## `main` fetches from one remote and pushes to another
+## `main` tracks the forge, and GitHub is mirrored to
 
-Deliberate, and the one thing here that will surprise somebody:
+`git status`, `git pull` and `git push` all reach `origin`, the forge.
+`branch.main.remote` is `origin` and no `pushRemote` is set, so nothing here
+is split across two remotes any more.
 
-| operation | goes to |
-| --------- | ------- |
-| `git status`, `git pull` | `upstream/master` |
-| `git push` | `origin` (the forge) |
-| `gh pr create` | base `martinbaillie`, head `pillarsdotnet:<branch>` |
+**Do not push to `pillarsdotnet`.** A Forgejo push mirror keeps that copy
+current -- on every commit, and every 8 hours regardless. Its branch filter
+is empty, so it carries *every* branch the forge has, and because the remote
+is registered `--mirror=push` it also deletes any branch GitHub has that the
+forge does not. Push a branch to the forge and it appears on GitHub by
+itself; push one straight to GitHub and the next sync removes it.
 
-`branch.main.remote` is `upstream` so every `git status` reports the
-divergence this repository is maintained against - `[ahead N, behind M]`
-against the original, which is exactly the number a rebase needs.
-`branch.main.pushRemote` is `origin` so a bare `git push` still reaches the
-forge rather than failing against a repository nobody here can write to.
-
-The GitHub mirror's default branch is `main`, while the original's is
-`master`; a pull request crosses that difference and `gh repo set-default`
-already points at the original, so `gh pr create` needs no arguments.
+`upstream` and `fork` are fetch-only, the two sources for the rebase named at
+the top of this file. `gh repo set-default` points at `martinbaillie`, the
+original, so `gh pr create` still needs no arguments even though the mirror's
+default branch is `main` and the original's is `master`.
 
 ## Why both, and not just one
 
